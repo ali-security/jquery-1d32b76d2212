@@ -784,6 +784,21 @@ test("can't get css for disconnected in IE<9, see #10254 and #8388", function() 
 	equal( div.css( "top" ), "10px", "can't get top in IE<9, see #8388" );
 });
 
+test( "css() on elements created by jQuery.parseHTML (sonatype-2014-0026)", function() {
+	expect( 3 );
+
+	// The parsed elements may belong to a document without a defaultView
+	var div = jQuery( jQuery.parseHTML( "<div style='top: 10px; width: 20px'></div>" ) );
+
+	equal( div.css( "top" ), "10px", "can get top of a parsed element" );
+
+	div.css( "left", 5 );
+	equal( div.css( "left" ), "5px", "can set and get left of a parsed element" );
+
+	div.appendTo( "#qunit-fixture" );
+	equal( div.css( "width" ), "20px", "can get width once the parsed element is inserted" );
+});
+
 test("can't get background-position in IE<9, see #10796", function() {
 	var div = jQuery( "<div/>" ).appendTo( "#qunit-fixture" ),
 		units = [
